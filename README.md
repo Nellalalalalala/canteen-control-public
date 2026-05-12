@@ -231,12 +231,23 @@ This repository is prepared to be pushed to GitHub as source code, not as a bina
 The repository now ships with:
 
 - `.github/workflows/ci-and-host-releases.yml`
+- `.github/workflows/client-releases.yml`
 
 Behavior:
 
 - on every push / pull request: validates Python and frontend syntax;
 - on `workflow_dispatch`: builds the full host release matrix and uploads artifacts;
 - on `v*` tags: builds the host release matrix and publishes the artifacts into a GitHub Release automatically.
+
+Client workflow behavior:
+
+- on `workflow_dispatch`: builds Linux desktop zip, Windows desktop installers and Android debug APK;
+- on `v*` tags: uploads those client artifacts to the GitHub Release as well.
+
+Optional GitHub repository variables for preconfigured client builds:
+
+- `CANTEEN_DEFAULT_INVITE_URL`
+- `CANTEEN_FALLBACK_SERVER_URLS`
 
 ### Typical first push
 
