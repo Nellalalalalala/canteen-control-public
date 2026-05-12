@@ -1,0 +1,43 @@
+{
+  "name": "canteen-control-desktop",
+  "version": "0.2.1",
+  "description": "Desktop-Client fuer die lokale Produktionsliste",
+  "main": "main.js",
+  "author": "Codex",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --linux zip",
+    "dist:linux": "electron-builder --linux zip",
+    "dist:win": "electron-builder --win portable zip"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.canteencontrol.desktop",
+    "productName": "Produktionsliste",
+    "linux": {
+      "target": [
+        "zip"
+      ],
+      "category": "Utility"
+    },
+    "win": {
+      "target": [
+        "portable",
+        "zip"
+      ]
+    },
+    "files": [
+      "main.js"
+    ],
+    "extraResources": [
+      {
+        "from": "../native-shell",
+        "to": "native-shell"
+      }
+    ]
+  }
+}

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ app_name }} - Zugang</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5ecdf;
+        --panel: rgba(255, 251, 245, 0.94);
+        --ink: #223033;
+        --muted: #6a7375;
+        --primary: #ef6c3b;
+        --line: rgba(34, 48, 51, 0.14);
+        --danger: #b94a48;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        color: var(--ink);
+        font-family: "Aptos", "Trebuchet MS", "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(239, 108, 59, 0.18), transparent 26%),
+          radial-gradient(circle at bottom right, rgba(30, 139, 114, 0.16), transparent 24%),
+          linear-gradient(180deg, #fff7ed 0%, var(--bg) 100%);
+      }
+
+      .card {
+        width: min(420px, 100%);
+        padding: 28px;
+        border-radius: 24px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        box-shadow: 0 18px 40px rgba(84, 59, 36, 0.16);
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        color: var(--primary);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0 0 10px;
+        font-family: "Aptos Display", "Gill Sans", "Trebuchet MS", sans-serif;
+      }
+
+      p {
+        margin: 0 0 16px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      label {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 16px;
+        font-weight: 600;
+      }
+
+      input {
+        width: 100%;
+        padding: 14px 16px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: #ffffff;
+        font: inherit;
+      }
+
+      button {
+        width: 100%;
+        border: 0;
+        border-radius: 999px;
+        padding: 14px 18px;
+        color: #fffaf5;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        background: linear-gradient(135deg, var(--primary), #ff965c);
+      }
+
+      .error {
+        margin-bottom: 16px;
+        padding: 12px 14px;
+        border-radius: 16px;
+        color: var(--danger);
+        background: rgba(185, 74, 72, 0.08);
+        border: 1px solid rgba(185, 74, 72, 0.18);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <p class="eyebrow">Geschützter Zugriff</p>
+      <h1>{{ app_name }}</h1>
+      <p>
+        Dieser Server läuft weiterhin im Büro. Über Tailscale Funnel ist nur
+        die HTTPS-Eingangstür öffentlich, der Zugriff selbst bleibt auf
+        Mitarbeiter mit Zugangscode begrenzt.
+      </p>
+
+      {% if show_error %}
+      <div class="error">Zugangscode ungültig. Bitte erneut versuchen.</div>
+      {% endif %}
+
+      <form method="post" action="/auth/login">
+        <input type="hidden" name="next" value="{{ next_path }}" />
+        <label>
+          <span>Zugangscode</span>
+          <input
+            type="password"
+            name="access_key"
+            autocomplete="current-password"
+            autofocus
+            required
+          />
+        </label>
+        <button type="submit">Produktionsliste öffnen</button>
+      </form>
+    </main>
+  </body>
+</html>

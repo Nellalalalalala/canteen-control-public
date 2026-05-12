@@ -1,0 +1,38 @@
+.venv/
+.bundle-cache/
+.tmp-check/
+.pytest_cache/
+.mypy_cache/
+__pycache__/
+*.pyc
+*.pyo
+*.log
+
+# local runtime and release output
+host-dist/
+data/*
+!data/.gitkeep
+data/exports/
+app_updates/downloads/*
+!app_updates/downloads/.gitkeep
+
+# native shell runtime config can contain real office URLs and access keys
+android-client/android/app/src/main/assets/public/runtime-config.js
+android-client/ios/App/App/public/runtime-config.js
+
+# node / desktop build output
+desktop-client/node_modules/
+desktop-client/dist/
+desktop-client/windows-setup-installer/payload/
+desktop-client/windows-portable-installer/payload/
+
+# android build output
+android-client/node_modules/
+android-client/android/.gradle/
+android-client/android/.cxx/
+android-client/android/app/build/
+android-client/android/local.properties
+
+# host installer payloads / generated binaries
+host-control/windows-installer/payload/
+host-control/windows-installer/canteen-control-windows-installer

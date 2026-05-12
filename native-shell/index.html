@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Produktionsliste</title>
+    <link rel="stylesheet" href="./shell.css" />
+  </head>
+  <body>
+    <div class="shell-layout">
+      <aside class="connect-panel">
+        <p id="shell-context-label" class="eyebrow">Desktop-Zugang</p>
+        <h1>Produktionsliste</h1>
+        <p class="muted">
+          Serveradresse oder Funnel-Einladungslink eingeben und die lokal
+          gehostete Produktionsliste oeffnen.
+        </p>
+
+        <label class="field">
+          <span>Serveradresse</span>
+          <input id="server-url" type="url" placeholder="http://127.0.0.1:8010" />
+        </label>
+
+        <div class="button-stack">
+          <button id="connect-button" class="primary" type="button">Verbinden</button>
+          <button id="office-button" class="secondary" type="button">Buero-Server (Funnel)</button>
+          <button id="local-button" class="secondary" type="button">Lokaler Server</button>
+        </div>
+
+        <div class="tips">
+          <div id="local-tip-card" class="tip-card">
+            <strong>Auf diesem Computer</strong>
+            <span>`http://127.0.0.1:8010`</span>
+          </div>
+          <div class="tip-card">
+            <strong>Vorkonfigurierter Buero-Server</strong>
+            <span id="office-server-hint">Noch nicht konfiguriert</span>
+          </div>
+        </div>
+
+        <p id="status" class="status">Noch kein Server ausgewaehlt.</p>
+      </aside>
+
+      <main class="viewer-panel">
+        <div class="viewer-toolbar">
+          <div>
+            <strong id="active-server-label">Kein aktiver Server</strong>
+            <p class="muted compact">
+              Wenn die Seite nicht erscheint, bitte FastAPI-Server, Funnel und
+              eingegebene Adresse pruefen.
+            </p>
+          </div>
+          <div class="toolbar-actions">
+            <button id="reload-button" class="ghost small" type="button">Neu laden</button>
+            <button id="disconnect-button" class="ghost small" type="button">Trennen</button>
+          </div>
+        </div>
+
+        <section id="update-banner" class="update-banner" hidden aria-live="polite">
+          <div class="update-copy">
+            <p class="eyebrow">Update</p>
+            <h2 id="update-title">Neue Version verfuegbar</h2>
+            <p id="update-message" class="muted compact">
+              Eine neue Version kann heruntergeladen werden.
+            </p>
+          </div>
+          <div class="update-actions">
+            <button id="update-action-button" class="primary" type="button">
+              Aktualisieren
+            </button>
+            <button id="update-dismiss-button" class="ghost small" type="button">
+              Spaeter
+            </button>
+          </div>
+        </section>
+
+        <div id="empty-state" class="empty-state">
+          <h2>Verbindung noch nicht eingerichtet</h2>
+          <p>
+            Dieser Client speichert keine Daten lokal. Er oeffnet nur die
+            Oberflaeche vom Server der Mensa.
+          </p>
+        </div>
+
+        <div class="frame-stage">
+          <iframe
+            id="app-frame"
+            title="Produktionsliste"
+            referrerpolicy="no-referrer"
+            allow="clipboard-read; clipboard-write"
+            scrolling="yes"
+            tabindex="0"
+          ></iframe>
+
+          <div id="frame-overlay" class="frame-overlay" aria-live="polite">
+            <div class="overlay-card">
+              <p id="overlay-eyebrow" class="eyebrow">Verbindung</p>
+              <h2 id="overlay-title">Verbinde...</h2>
+              <p id="overlay-message" class="muted">
+                Die Serververbindung wird geprueft.
+              </p>
+              <div class="overlay-actions">
+                <button id="overlay-retry-button" class="primary" type="button">
+                  Erneut versuchen
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="./runtime-config.js"></script>
+    <script src="./shell.js"></script>
+  </body>
+</html>

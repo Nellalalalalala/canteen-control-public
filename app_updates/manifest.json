@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-04-24T07:50:15+00:00",
+  "releases": {
+    "android": {
+      "version": "0.2.1",
+      "filename": "Produktionsliste-android-0.2.1.apk",
+      "url": "/downloads/android/Produktionsliste-android-0.2.1.apk",
+      "sha256": "06bd5f972b209b5cf4c2ab05fa89f4cc4123635d1bce1271e770bf5ef8e6dabd",
+      "published_at": "2026-04-24T07:41:16+00:00",
+      "notes": "Neue Standardverbindung zum Buero-Server ueber Tailscale Funnel.",
+      "mime_type": "application/vnd.android.package-archive",
+      "description": "Android-Aktualisierung fuer die Produktionsliste",
+      "channel": "stable"
+    },
+    "windows": {
+      "version": "0.2.1",
+      "filename": "Produktionsliste-windows-0.2.1.exe",
+      "url": "/downloads/windows/Produktionsliste-windows-0.2.1.exe",
+      "sha256": "bb65d077ce51f609ab667c67e3cce8d63eff0f948508648be0b1646f7d7a10ba",
+      "published_at": "2026-04-24T07:50:15+00:00",
+      "notes": "Windows-Setup-Installer mit neuer Standardverbindung zum Buero-Server ueber Tailscale Funnel.",
+      "mime_type": "application/octet-stream",
+      "description": "Windows-Aktualisierung fuer die Produktionsliste",
+      "channel": "stable"
+    }
+  }
+}

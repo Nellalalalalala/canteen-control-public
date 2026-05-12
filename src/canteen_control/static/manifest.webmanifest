@@ -1,0 +1,10 @@
+{
+  "name": "Produktionsliste",
+  "short_name": "Mensa",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5ecdf",
+  "theme_color": "#5d7d46",
+  "description": "Lokale Produktions- und Kontrollliste fuer die Mensa.",
+  "icons": []
+}

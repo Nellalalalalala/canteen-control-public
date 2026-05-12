@@ -1,0 +1,11 @@
+{
+  "appId": "com.canteencontrol.mobile",
+  "appName": "Produktionsliste",
+  "webDir": "../native-shell",
+  "server": {
+    "cleartext": false,
+    "allowNavigation": [
+      "*"
+    ]
+  }
+}

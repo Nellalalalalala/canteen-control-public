@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#eff1f5" />
+    <title>{{ app_name }}</title>
+    <script>
+      (() => {
+        const storageKey = "canteen-control-theme";
+        const themeColors = {
+          light: "#eff1f5",
+          dark: "#1e1e2e",
+          github: "#0d1117",
+          ledger: "#f4efe6",
+          nord: "#2e3440",
+        };
+        const storedTheme = window.localStorage.getItem(storageKey);
+        const theme =
+          storedTheme === "light" ||
+          storedTheme === "dark" ||
+          storedTheme === "github" ||
+          storedTheme === "ledger" ||
+          storedTheme === "nord"
+            ? storedTheme
+            : window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+        document.documentElement.dataset.theme = theme;
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute("content", themeColors[theme] || themeColors.light);
+      })();
+    </script>
+    <link rel="manifest" href="/static/manifest.webmanifest{{ asset_query }}" />
+    <link rel="stylesheet" href="/static/styles.css{{ asset_query }}" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="app-header">
+        <div class="brand-block brand-block-wide">
+          <div class="brand-row">
+            <div class="brand-leading">
+              <button
+                id="github-menu-toggle"
+                class="github-menu-toggle"
+                type="button"
+                aria-label="Bereichsmenü öffnen"
+              >
+                <span></span>
+                <span></span>
+                <span></span>
+              </button>
+              <span class="github-brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 16 16" focusable="false">
+                  <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"></path>
+                </svg>
+              </span>
+              <div class="brand-copy">
+              <p class="eyebrow">Digitale Originalvorlage</p>
+              <h1>{{ app_name }}</h1>
+              </div>
+            </div>
+            <div class="github-filter-shell">
+              <label class="github-filter-box" for="github-filter-input">
+                <span class="github-filter-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" focusable="false">
+                    <path d="M10.78 11.84a6.5 6.5 0 1 1 1.06-1.06l3.16 3.16a.75.75 0 1 1-1.06 1.06l-3.16-3.16ZM11 6.5a5 5 0 1 0-10 0 5 5 0 0 0 10 0Z"></path>
+                  </svg>
+                </span>
+                <input
+                  id="github-filter-input"
+                  class="github-filter-input"
+                  type="search"
+                  placeholder="Nach Bereich oder Produkt suchen…"
+                  autocomplete="off"
+                />
+              </label>
+              <div id="github-filter-results" class="github-filter-results" hidden></div>
+            </div>
+            <div class="header-actions">
+              <button
+                id="theme-toggle"
+                class="ghost-button theme-toggle"
+                type="button"
+                aria-label="Zum naechsten Stil wechseln"
+              >
+                <span class="theme-toggle-track" aria-hidden="true">
+                  <span id="theme-toggle-icon" class="theme-toggle-icon"></span>
+                </span>
+                <span id="theme-toggle-label" class="theme-toggle-text">Stil</span>
+              </button>
+              <button id="today-button" class="ghost-button" type="button">Heute</button>
+            </div>
+          </div>
+        </div>
+
+        <nav class="section-tabs" aria-label="Bereiche" role="tablist">
+          <div class="github-drawer-head">
+            <span class="github-brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 16 16" focusable="false">
+                <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"></path>
+              </svg>
+            </span>
+            <button
+              id="github-menu-close"
+              class="github-menu-close"
+              type="button"
+              aria-label="Bereichsmenü schließen"
+            >
+              ×
+            </button>
+          </div>
+          <button
+            id="section-tab-date"
+            class="section-tab is-active"
+            type="button"
+            data-section-tab="date"
+            role="tab"
+            aria-selected="true"
+            aria-controls="section-panel-date"
+          >
+            <span class="section-tab-icon" aria-hidden="true">
+              <svg viewBox="0 0 16 16" focusable="false">
+                <path d="M4.75 0a.75.75 0 0 1 .75.75V2h5V.75a.75.75 0 0 1 1.5 0V2h1.25c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 13.25 16H2.75A1.75 1.75 0 0 1 1 14.25V3.75C1 2.784 1.784 2 2.75 2H4V.75A.75.75 0 0 1 4.75 0ZM2.5 7.5v6.75c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V7.5Zm10.75-4H2.75a.25.25 0 0 0-.25.25V6h11V3.75a.25.25 0 0 0-.25-.25Z"></path>
+              </svg>
+            </span>
+            <span class="section-tab-label">Datum</span>
+            <span class="section-tab-badge" aria-hidden="true">1</span>
+          </button>
+          <button
+            id="section-tab-production"
+            class="section-tab"
+            type="button"
+            data-section-tab="production"
+            role="tab"
+            aria-selected="false"
+            aria-controls="section-panel-production"
+            tabindex="-1"
+          >
+            <span class="section-tab-icon" aria-hidden="true">
+              <svg viewBox="0 0 16 16" focusable="false">
+                <path d="m8.878.392 5.25 3.045c.54.314.872.89.872 1.514v6.098a1.75 1.75 0 0 1-.872 1.514l-5.25 3.045a1.75 1.75 0 0 1-1.756 0l-5.25-3.045A1.75 1.75 0 0 1 1 11.049V4.951c0-.624.332-1.201.872-1.514L7.122.392a1.75 1.75 0 0 1 1.756 0ZM7.875 1.69l-4.63 2.685L8 7.133l4.755-2.758-4.63-2.685a.248.248 0 0 0-.25 0ZM2.5 5.677v5.372c0 .09.047.171.125.216l4.625 2.683V8.432Zm6.25 8.271 4.625-2.683a.25.25 0 0 0 .125-.216V5.677L8.75 8.432Z"></path>
+              </svg>
+            </span>
+            <span class="section-tab-label">Produktion</span>
+            <span class="section-tab-badge" aria-hidden="true">2</span>
+          </button>
+          <button
+            id="section-tab-difference"
+            class="section-tab"
+            type="button"
+            data-section-tab="difference"
+            role="tab"
+            aria-selected="false"
+            aria-controls="section-panel-difference"
+            tabindex="-1"
+          >
+            <span class="section-tab-icon" aria-hidden="true">
+              <svg viewBox="0 0 16 16" focusable="false">
+                <path d="M9 4.75A.75.75 0 0 1 9.75 4h4a.75.75 0 0 1 .53 1.28l-1.89 1.892c.312.076.604.18.867.319.742.391 1.244 1.063 1.244 2.005 0 .653-.231 1.208-.629 1.627-.386.408-.894.653-1.408.777-1.01.243-2.225.063-3.124-.527a.751.751 0 0 1 .822-1.254c.534.35 1.32.474 1.951.322.306-.073.53-.201.67-.349.129-.136.218-.32.218-.596 0-.308-.123-.509-.444-.678-.373-.197-.98-.318-1.806-.318a.75.75 0 0 1-.53-1.28l1.72-1.72H9.75A.75.75 0 0 1 9 4.75Zm-3.587 5.763c-.35-.05-.77.113-.983.572a.75.75 0 1 1-1.36-.632c.508-1.094 1.589-1.565 2.558-1.425 1 .145 1.872.945 1.872 2.222 0 1.433-1.088 2.192-1.79 2.681-.308.216-.571.397-.772.573H7a.75.75 0 0 1 0 1.5H3.75a.75.75 0 0 1-.75-.75c0-.69.3-1.211.67-1.61.348-.372.8-.676 1.15-.92.8-.56 1.18-.904 1.18-1.474 0-.473-.267-.69-.587-.737ZM5.604.089A.75.75 0 0 1 6 .75v4.77h.711a.75.75 0 0 1 0 1.5H3.759a.75.75 0 0 1 0-1.5H4.5V2.15l-.334.223a.75.75 0 0 1-.832-1.248l1.5-1a.75.75 0 0 1 .77-.037Z"></path>
+              </svg>
+            </span>
+            <span class="section-tab-label">Differenz</span>
+            <span class="section-tab-badge" aria-hidden="true">3</span>
+          </button>
+          <button
+            id="section-tab-export"
+            class="section-tab"
+            type="button"
+            data-section-tab="export"
+            role="tab"
+            aria-selected="false"
+            aria-controls="section-panel-export"
+            tabindex="-1"
+          >
+            <span class="section-tab-icon" aria-hidden="true">
+              <svg viewBox="0 0 16 16" focusable="false">
+                <path d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-2.5a.75.75 0 0 1 1.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 13.25 14Z"></path>
+                <path d="M7.25 7.689V2a.75.75 0 0 1 1.5 0v5.689l1.97-1.969a.749.749 0 1 1 1.06 1.06l-3.25 3.25a.749.749 0 0 1-1.06 0L4.22 6.78a.749.749 0 1 1 1.06-1.06l1.97 1.969Z"></path>
+              </svg>
+            </span>
+            <span class="section-tab-label">Excel Export</span>
+            <span class="section-tab-badge" aria-hidden="true">4</span>
+          </button>
+        </nav>
+        <div id="github-menu-backdrop" class="github-menu-backdrop" hidden></div>
+      </header>
+
+      <main class="main-panel">
+        <section class="section-titlebar" aria-live="polite">
+          <p id="current-section-kicker" class="section-titlebar-kicker">Bereich</p>
+          <h2 id="current-section-title" class="section-titlebar-title">Datum</h2>
+        </section>
+
+        <section
+          id="section-panel-date"
+          class="section-panel is-active"
+          data-section-panel="date"
+          role="tabpanel"
+          aria-labelledby="section-tab-date"
+        >
+          <section id="date-overview-card" class="hero-card">
+            <div class="sheet-banner">
+              <p class="eyebrow">Bereich 1</p>
+              <h2 class="sheet-title">Datum und Verantwortliche</h2>
+              <p class="muted">
+                Datum auswählen, Verantwortliche eintragen und vorhandene Tage
+                öffnen.
+              </p>
+            </div>
+
+            <div class="sheet-meta">
+              <label class="meta-field">
+                <span>Datum</span>
+                <input id="record-date" type="date" />
+              </label>
+              <div class="meta-field">
+                <span>Wochentag</span>
+                <strong id="weekday-value">Wird geladen…</strong>
+              </div>
+              <label class="meta-field meta-field-wide">
+                <span>Verantwortlich</span>
+                <input
+                  id="responsible-input"
+                  type="text"
+                  placeholder="Name der verantwortlichen Person"
+                />
+              </label>
+            </div>
+          </section>
+
+          <section id="departments-card" class="panel-card">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Verantwortliche Abteilungen</p>
+                <h2>Abteilungen</h2>
+              </div>
+            </div>
+            <div id="department-supervisors-grid" class="supervisors-editor-grid"></div>
+          </section>
+
+          <section id="records-card" class="panel-card records-card">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Gespeicherte Tage</p>
+                <h2>Tage</h2>
+              </div>
+              <p class="muted">Bestehende Produktionslisten erneut öffnen.</p>
+            </div>
+            <div id="records-list" class="records-list"></div>
+          </section>
+        </section>
+
+        <section
+          id="section-panel-production"
+          class="section-panel"
+          data-section-panel="production"
+          role="tabpanel"
+          aria-labelledby="section-tab-production"
+          hidden
+        >
+          <section id="production-card" class="content-card">
+            <div class="section-header">
+              <div>
+                <p class="eyebrow">Bereich 2</p>
+                <h2>Produzierte Produkte</h2>
+              </div>
+              <p class="muted">
+                Produktion, Verkauf, Kühlung und Abschreibung je Produkt
+                erfassen.
+              </p>
+            </div>
+            <div
+              id="products-body"
+              class="product-accordion"
+              aria-label="Produzierte Produkte"
+            ></div>
+          </section>
+        </section>
+
+        <section
+          id="section-panel-difference"
+          class="section-panel"
+          data-section-panel="difference"
+          role="tabpanel"
+          aria-labelledby="section-tab-difference"
+          hidden
+        >
+          <section id="difference-summary-grid" class="summary-grid">
+            <article class="summary-card">
+              <p class="summary-label">Abgeschrieben</p>
+              <p id="summary-discarded" class="summary-value">0</p>
+            </article>
+            <article class="summary-card">
+              <p class="summary-label">Differenz</p>
+              <p id="summary-difference" class="summary-value">0,00</p>
+            </article>
+          </section>
+
+          <section id="difference-counts-card" class="content-card">
+            <div class="section-header">
+              <div>
+                <p class="eyebrow">Bereich 3</p>
+                <h2>Differenz und Zählhilfe</h2>
+              </div>
+              <p class="muted">
+                Getränkezählung und Differenzen zentral prüfen.
+              </p>
+            </div>
+            <div id="counts-grid" class="counts-grid"></div>
+          </section>
+
+          <section id="kitchen-discards-card" class="content-card">
+            <div class="section-header">
+              <div>
+                <p class="eyebrow">Automatisch erzeugt</p>
+                <h2>Abschreibungsliste Küche</h2>
+              </div>
+              <p class="muted">
+                Wird direkt aus den Produktwerten für „Abgeschrieben“
+                übernommen.
+              </p>
+            </div>
+            <div id="kitchen-discards-list" class="vertical-list"></div>
+          </section>
+        </section>
+
+        <section
+          id="section-panel-export"
+          class="section-panel"
+          data-section-panel="export"
+          role="tabpanel"
+          aria-labelledby="section-tab-export"
+          hidden
+        >
+          <section id="export-card" class="hero-card export-card">
+            <div class="sheet-banner">
+              <p class="eyebrow">Bereich 4</p>
+              <h2 class="sheet-title">Excel-Projekt exportieren</h2>
+              <p class="muted">
+                Änderungen speichern und die aktuelle Tagesliste als Excel-Datei
+                ausgeben.
+              </p>
+            </div>
+
+            <div class="hero-actions">
+              <div class="button-row">
+                <button id="save-button" class="primary-button" type="button">Speichern</button>
+                <button id="export-button" class="secondary-button" type="button">
+                  Excel exportieren
+                </button>
+              </div>
+              <p id="save-status" class="save-status">Noch keine Änderungen gespeichert.</p>
+              <section id="export-result" class="export-result" hidden>
+                <p class="export-result-label">Excel-Datei bereit</p>
+                <div class="button-row">
+                  <a
+                    id="export-download-link"
+                    class="secondary-button"
+                    href="#"
+                    download
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Excel-Datei herunterladen
+                  </a>
+                </div>
+                <label class="field-label">
+                  <span>Download-URL</span>
+                  <input id="export-url" type="text" readonly />
+                </label>
+              </section>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div id="theme-modal" class="theme-modal" hidden>
+      <div class="theme-modal-backdrop" data-role="theme-modal-close"></div>
+      <section
+        class="theme-modal-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="theme-modal-title"
+      >
+        <div class="theme-modal-head">
+          <div>
+            <p class="eyebrow">Layouts und Farbsysteme</p>
+            <h2 id="theme-modal-title">Stil auswählen</h2>
+          </div>
+          <button
+            id="theme-modal-close"
+            class="ghost-button theme-modal-close"
+            type="button"
+          >
+            Schließen
+          </button>
+        </div>
+        <div id="theme-modal-grid" class="theme-modal-grid"></div>
+      </section>
+    </div>
+
+    <script src="/static/app.js{{ asset_query }}" defer></script>
+  </body>
+</html>
