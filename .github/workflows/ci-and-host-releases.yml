@@ -1,0 +1,127 @@
+name: CI and Host Releases
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Source Tree
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Compile Python sources
+        run: |
+          python -m py_compile \
+            src/canteen_control/main.py \
+            src/canteen_control/config.py \
+            src/canteen_control/workbook.py \
+            host-control/host_control.py \
+            host-control/windows_host_console.py \
+            scripts/create_host_bundle.py \
+            scripts/create_linux_host_bundle.py \
+            scripts/create_linux_host_installer.py \
+            scripts/build_host_release_matrix.py \
+            scripts/create_windows_host_bundle.py \
+            scripts/create_windows_migration_installer.py
+
+      - name: Validate shell launcher syntax
+        run: |
+          bash -n host-control/start-host-linux.sh
+
+      - name: Validate frontend scripts
+        run: |
+          node --check src/canteen_control/static/app.js
+          node --check native-shell/shell.js
+
+  build_host_release_matrix:
+    name: Build Host Release Matrix
+    needs: validate
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build host release matrix
+        run: |
+          python scripts/build_host_release_matrix.py
+
+      - name: Upload host release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: canteen-control-host-release-matrix
+          path: |
+            host-dist/canteen-control-host-linux-*.tar.gz
+            host-dist/canteen-control-host-linux-*.run
+            host-dist/canteen-control-host-windows-*.zip
+            host-dist/canteen-control-host-migration-*.exe
+            host-dist/host-release-checksums.txt
+
+  publish_github_release:
+    name: Publish GitHub Release
+    needs: build_host_release_matrix
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download host release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: canteen-control-host-release-matrix
+          path: release-assets
+
+      - name: Publish release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release-assets/canteen-control-host-linux-*.tar.gz
+            release-assets/canteen-control-host-linux-*.run
+            release-assets/canteen-control-host-windows-*.zip
+            release-assets/canteen-control-host-migration-*.exe
+            release-assets/host-release-checksums.txt
+          generate_release_notes: true

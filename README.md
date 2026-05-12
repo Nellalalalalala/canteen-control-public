@@ -226,6 +226,32 @@ This repository is prepared to be pushed to GitHub as source code, not as a bina
 4. Publish `.exe`, `.run`, `.tar.gz`, `.apk` and client installers as GitHub Releases assets.
 5. Keep real office URLs and access keys out of the repository.
 
+### Included GitHub Actions workflow
+
+The repository now ships with:
+
+- `.github/workflows/ci-and-host-releases.yml`
+
+Behavior:
+
+- on every push / pull request: validates Python and frontend syntax;
+- on `workflow_dispatch`: builds the full host release matrix and uploads artifacts;
+- on `v*` tags: builds the host release matrix and publishes the artifacts into a GitHub Release automatically.
+
+### Typical first push
+
+```bash
+git remote add origin <your-github-repo-url>
+git push -u origin main
+```
+
+### Typical tagged release
+
+```bash
+git tag v0.2.1
+git push origin main --tags
+```
+
 ## Data and Secrets
 
 - `data/canteen-control.db` is ignored by default.
